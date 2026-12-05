@@ -135,7 +135,7 @@
 // down there - see GROUND_EFFECT_ALT_CM. Discarding it outright left the baro as the
 // sole source at exactly the wrong moment. The driver reports RANGEFINDER_OUT_OF_RANGE
 // (-1) when it has nothing, so any reading at or above zero is a real measurement.
-#define RANGEFINDER_NEAR_FIELD_MIN_CM    0.0f
+#define RANGEFINDER_NEAR_FIELD_MIN_CM    4.0f
 #define RANGEFINDER_NEAR_FIELD_R_SCALE   4.0f  // 2x the noise sigma; still far better than the baro
 
 // Prop wash recirculating off the ground raises and destabilises static pressure, so
@@ -1291,7 +1291,7 @@ static void crossCalibrateOffsets(sensorCalEntry_t *sources, int count, float kf
     const float alpha = (tauS > 0.0f) ? constrainf(dt / tauS, 0.0f, 1.0f) : 0.0f;
 
     for (int i = 0; i < count; i++) {
-        if (alpha > 0.0f && ARMING_FLAG(ARMED) &&
+        if (false && alpha > 0.0f && ARMING_FLAG(ARMED) &&
             sources[i].active && sources[i].drifts && sources[i].offsetPtr) {
             const float idealOffset = sources[i].rawReading - kfPosition;
             *sources[i].offsetPtr += alpha * (idealOffset - *sources[i].offsetPtr);
