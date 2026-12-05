@@ -1,0 +1,42 @@
+name: Custom Betaflight Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout firmware source
+        uses: actions/checkout@v5
+        with:
+          ref: 2026.12-maintenance
+          fetch-depth: 0
+
+      - name: Initialize board configurations
+        run: git submodule update --init -- src/config
+
+      - name: Install ARM toolchain
+        run: make SDK=arm platform-tools-install
+
+      - name: Prepare configurations
+        run: make configs
+
+      - name: Build firmware
+        run: |
+          make -j$(nproc) \
+            CONFIG=RADIOLINKF722 \
+            REV=yes \
+            FC_VERSION_PATCH_LEVEL=1 \
+            OPTIONS="CLOUD_BUILD USE_ALTITUDE_HOLD USE_DSHOT USE_GPS USE_GPS_PLUS_CODES USE_LED_STRIP USE_MAG USE_OPTICALFLOW USE_OSD_HD USE_PINIO USE_POSITION_HOLD USE_RANGEFINDER USE_SERIALRX USE_SERIALRX_CRSF USE_SERVOS USE_TELEMETRY USE_TELEMETRY_CRSF"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v6
+        with:
+          name: RADIOLINKF722-2026.12.1
+          path: obj/*.hex
+          if-no-files-found: error
