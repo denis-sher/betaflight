@@ -1,0 +1,47 @@
+name: Custom Betaflight Build RADIOLINKF722
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout firmware source
+        uses: actions/checkout@v5
+        with:
+          ref: "2026.12.1-baro-fix"
+          fetch-depth: 0
+      - name: Initialize board configurations
+        run: git submodule update --init -- src/config
+      - name: Install ARM toolchain
+        run: make SDK=arm platform-tools-install
+      - name: Prepare configurations
+        run: make configs
+      - name: Build firmware
+        env:
+          TARGET: "RADIOLINKF722"
+          BUILD_OPTIONS: "CLOUD_BUILD USE_DSHOT USE_SERIALRX USE_SERIALRX_CRSF USE_TELEMETRY USE_TELEMETRY_CRSF USE_OSD_HD USE_ALTITUDE_HOLD USE_GPS USE_GPS_PLUS_CODES USE_LED_STRIP USE_MAG USE_OPTICALFLOW USE_PINIO USE_POSITION_HOLD USE_RANGEFINDER USE_SERVOS USE_CHIRP"
+        run: |
+          make -j$(nproc) CONFIG="$TARGET" REV=yes OPTIONS="$BUILD_OPTIONS"
+      - name: Detect firmware version
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for file in obj/*.hex; do
+            if [[ "$(basename "$file")" =~ ([0-9]+[.][0-9]+[.][0-9]+) ]]; then
+              echo "FIRMWARE_VERSION=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          echo "Could not detect firmware version from HEX filename" >&2
+          exit 1
+      - name: Upload firmware
+        uses: actions/upload-artifact@v6
+        with:
+          name: RADIOLINKF722-${{ env.FIRMWARE_VERSION }}
+          path: obj/*.hex
+          if-no-files-found: error
