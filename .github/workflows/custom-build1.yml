@@ -9,31 +9,26 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout firmware source
         uses: actions/checkout@v5
         with:
-          ref: 2026.12-maintenance
+          ref: "2026.12-maintenance"
           fetch-depth: 0
-
       - name: Initialize board configurations
         run: git submodule update --init -- src/config
-
       - name: Install ARM toolchain
         run: make SDK=arm platform-tools-install
-
       - name: Prepare configurations
         run: make configs
-
       - name: Build firmware
         run: |
           make RADIOLINKF722 -j$(nproc) \
-            EXTRA_FLAGS="-D'RELEASE_NAME=2026.12.1' -DCLOUD_BUILD -DUSE_ACRO_TRAINER -DUSE_ALTITUDE_HOLD -DUSE_CHIRP -DUSE_DSHOT -DUSE_GPS -DUSE_GPS_PLUS_CODES -DUSE_LED_STRIP -DUSE_MAG -DUSE_OPTICALFLOW -DUSE_OSD_HD -DUSE_PINIO -DUSE_POSITION_HOLD -DUSE_RANGEFINDER -DUSE_SERIALRX -DUSE_SERIALRX_CRSF -DUSE_TELEMETRY -DUSE_TELEMETRY_CRSF -DUSE_VTX"
-
+            FC_VERSION_PATCH_LEVEL=1 \
+            EXTRA_FLAGS="-D'RELEASE_NAME=2026.12.1' -DCLOUD_BUILD -DUSE_ALTITUDE_HOLD -DUSE_CHIRP -DUSE_DSHOT -DUSE_GPS -DUSE_GPS_PLUS_CODES -DUSE_LED_STRIP -DUSE_MAG -DUSE_OPTICALFLOW -DUSE_OSD_HD -DUSE_PINIO -DUSE_POSITION_HOLD -DUSE_RANGEFINDER -DUSE_SERIALRX -DUSE_SERIALRX_CRSF -DUSE_TELEMETRY -DUSE_TELEMETRY_CRSF"
       - name: Upload firmware
         uses: actions/upload-artifact@v6
         with:
           name: RADIOLINKF722-2026.12.1
-          path: obj/*.hex
+          path: obj/betaflight_2026.12.1_*.hex
           if-no-files-found: error
