@@ -22,26 +22,15 @@ jobs:
       - name: Prepare configurations
         run: make configs
       - name: Build firmware
-        env:
-          FC_BOARD: "RADIOLINKF722"
-          BUILD_OPTIONS: "CLOUD_BUILD USE_DSHOT USE_SERIALRX USE_SERIALRX_CRSF USE_TELEMETRY USE_TELEMETRY_CRSF USE_OSD_HD USE_ALTITUDE_HOLD USE_GPS USE_GPS_PLUS_CODES USE_LED_STRIP USE_MAG USE_OPTICALFLOW USE_PINIO USE_POSITION_HOLD USE_RANGEFINDER USE_SERVOS USE_CHIRP"
         run: |
-          make -j$(nproc) CONFIG="$FC_BOARD" REV=yes OPTIONS="$BUILD_OPTIONS"
-      - name: Detect firmware version
-        shell: bash
-        run: |
-          shopt -s nullglob
-          for file in obj/*.hex; do
-            if [[ "$(basename "$file")" =~ ([0-9]+[.][0-9]+[.][0-9]+) ]]; then
-              echo "FIRMWARE_VERSION=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
-              exit 0
-            fi
-          done
-          echo "Could not detect firmware version from HEX filename" >&2
-          exit 1
+          make -j$(nproc) \
+            CONFIG=RADIOLINKF722 \
+            REV=yes \
+            FC_VERSION_PATCH_LEVEL=1 \
+            OPTIONS="CLOUD_BUILD USE_ALTITUDE_HOLD USE_DSHOT USE_GPS USE_GPS_PLUS_CODES USE_LED_STRIP USE_MAG USE_OPTICALFLOW USE_OSD_HD USE_PINIO USE_POSITION_HOLD USE_RANGEFINDER USE_SERIALRX USE_SERIALRX_CRSF USE_SERVOS USE_TELEMETRY USE_TELEMETRY_CRSF USE_CHIRP"
       - name: Upload firmware
         uses: actions/upload-artifact@v6
         with:
-          name: RADIOLINKF722-${{ env.FIRMWARE_VERSION }}
+          name: RADIOLINKF722-2026.12.1
           path: obj/*.hex
           if-no-files-found: error
