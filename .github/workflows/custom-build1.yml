@@ -1,7 +1,7 @@
 name: Custom Betaflight Build RADIOLINKF722
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
       - name: Checkout firmware source
         uses: actions/checkout@v5
         with:
-          ref: "2026.12.1-baro-fix"
+          ref: "2026.12-maintenance"
           fetch-depth: 0
       - name: Initialize board configurations
         run: git submodule update --init -- src/config
