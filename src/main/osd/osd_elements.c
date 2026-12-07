@@ -739,15 +739,20 @@ char osdGetTemperatureSymbolForSelectedUnit(void)
 #ifdef USE_RANGEFINDER
 static void osdElementLidarDist(osdElementParms_t *element)
 {
-    int16_t dist = rangefinderGetLatestAltitude();
+    const int32_t dist = rangefinderGetLatestAltitude();
 
-    if (dist > 0) {
+    if (dist >= 0) {
+        const unsigned value = (unsigned)lrintf(
+            osdGetMetersToSelectedUnit(dist));
 
-        tfp_sprintf(element->buff, "RF:%3d", dist);
-
+        tfp_sprintf(element->buff, "%cRF:%u.%02u%c",
+            SYM_ARROW_SMALL_DOWN,
+            value / 100,
+            value % 100,
+            osdGetMetersToSelectedUnitSymbol());
     } else {
-
-        tfp_sprintf(element->buff, "RF:---");
+        tfp_sprintf(element->buff, "%cRF:---",
+            SYM_ARROW_SMALL_DOWN);
     }
 }
 #endif
