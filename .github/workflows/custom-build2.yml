@@ -1,4 +1,4 @@
-name: Custom Betaflight Build RADIOLINKF722
+name: Custom Betaflight Build RADIOLINKF722 Master
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ jobs:
       - name: Checkout firmware source
         uses: actions/checkout@v5
         with:
-          ref: "2026.12-maintenance"
+          ref: "master"
           fetch-depth: 0
       - name: Initialize board configurations
         run: git submodule update --init -- src/config
@@ -24,11 +24,11 @@ jobs:
       - name: Build firmware
         run: |
           make RADIOLINKF722 -j$(nproc) \
-            FC_VERSION_PATCH_LEVEL=1 \
-            EXTRA_FLAGS="-D'RELEASE_NAME=2026.12.1' -DCLOUD_BUILD -DUSE_ALTITUDE_HOLD -DUSE_CHIRP -DUSE_DSHOT -DUSE_GPS -DUSE_GPS_PLUS_CODES -DUSE_LED_STRIP -DUSE_MAG -DUSE_OPTICALFLOW -DUSE_OSD_HD -DUSE_PINIO -DUSE_POSITION_HOLD -DUSE_RANGEFINDER -DUSE_SERIALRX -DUSE_SERIALRX_CRSF -DUSE_TELEMETRY -DUSE_TELEMETRY_CRSF"
+            FC_VERSION_PATCH_LEVEL=0 \
+            EXTRA_FLAGS="-D'RELEASE_NAME=2027.6.0' -DCLOUD_BUILD -DUSE_ACRO_TRAINER -DUSE_ALTITUDE_HOLD -DUSE_CHIRP -DUSE_DSHOT -DUSE_GPS -DUSE_GPS_PLUS_CODES -DUSE_LED_STRIP -DUSE_MAG -DUSE_OPTICALFLOW -DUSE_OSD_HD -DUSE_PINIO -DUSE_POSITION_HOLD -DUSE_RANGEFINDER -DUSE_SERIALRX -DUSE_SERIALRX_CRSF -DUSE_TELEMETRY -DUSE_TELEMETRY_CRSF -DUSE_VTX"
       - name: Upload firmware
         uses: actions/upload-artifact@v6
         with:
-          name: RADIOLINKF722-2026.12.1
-          path: obj/betaflight_2026.12.1_*.hex
+          name: RADIOLINKF722-2027.6.0
+          path: obj/betaflight_2027.6.0_*.hex
           if-no-files-found: error
