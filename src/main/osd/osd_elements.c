@@ -736,26 +736,41 @@ char osdGetTemperatureSymbolForSelectedUnit(void)
 // Element drawing functions
 // *************************
 
+
 #ifdef USE_RANGEFINDER
 static void osdElementLidarDist(osdElementParms_t *element)
 {
     const int32_t dist = rangefinderGetLatestAltitude();
+    const int32_t maxRange =
+        positionConfig()->rangefinder_max_range_cm;
 
     if (dist >= 0) {
         const unsigned value = (unsigned)lrintf(
             osdGetMetersToSelectedUnit(dist));
 
+        char prefix = ' ';
+
+        if (dist <= maxRange) {
+            if (dist * 4 <= maxRange) {
+                if ((millis() / 250) % 2 == 0) {
+                    prefix = SYM_ARROW_SMALL_DOWN;
+                }
+            } else {
+                prefix = SYM_ARROW_SMALL_DOWN;
+            }
+        }
+
         tfp_sprintf(element->buff, "%cRF:%u.%02u%c",
-            SYM_ARROW_SMALL_DOWN,
+            prefix,
             value / 100,
             value % 100,
             osdGetMetersToSelectedUnitSymbol());
     } else {
-        tfp_sprintf(element->buff, "%cRF:---",
-            SYM_ARROW_SMALL_DOWN);
+        tfp_sprintf(element->buff, " RF:---");
     }
 }
 #endif
+
 
 #if ENABLE_OSD_CUSTOM_TEXT
 static void osdElementCustomSerialText(osdElementParms_t *element)
