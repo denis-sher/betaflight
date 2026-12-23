@@ -521,8 +521,21 @@ const char* const lookupTableFeedforwardAveraging[] = {
 };
 
 static const char* const lookupTableDshotBitbangedTimer[] = {
+#ifdef DSHOT_BITBANGED_TIMER_NAMES
+    DSHOT_BITBANGED_TIMER_NAMES
+#else
     "AUTO", "TIM1", "TIM8"
+#endif
 };
+
+#ifdef DSHOT_BITBANGED_TIMER_NAMES
+// CLI dumps made before the platform used its own timer names still say TIM1 / TIM8
+const lookupAlias_t lookupAliases[] = {
+    { TABLE_DSHOT_BITBANGED_TIMER, DSHOT_BITBANGED_TIMER_TIM1, "TIM1" },
+    { TABLE_DSHOT_BITBANGED_TIMER, DSHOT_BITBANGED_TIMER_TIM8, "TIM8" },
+};
+const uint8_t lookupAliasCount = ARRAYLEN(lookupAliases);
+#endif
 
 const char * const lookupTableOsdDisplayPortDevice[] = {
     "NONE", "AUTO", "MAX7456", "MSP", "FRSKYOSD", "FBOSD"
@@ -1590,6 +1603,7 @@ const clivalue_t valueTable[] = {
     { "mavlink_extra1_rate", VAR_UINT8 | MASTER_VALUE, .config.minmaxUnsigned = { 0, 50 }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, mavlink_extra1_rate) },
     { "mavlink_extra2_rate", VAR_UINT8 | MASTER_VALUE, .config.minmaxUnsigned = { 0, 50 }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, mavlink_extra2_rate) },
     { "mavlink_extra3_rate", VAR_UINT8 | MASTER_VALUE, .config.minmaxUnsigned = { 0, 50 }, PG_TELEMETRY_CONFIG, offsetof(telemetryConfig_t, mavlink_extra3_rate) },
+    { "mavlink_sysid", VAR_UINT8 | MASTER_VALUE, .config.minmaxUnsigned = { 1, 255 }, PG_MAVLINK_GCS_CONFIG, offsetof(mavlinkGcsConfig_t, fcSysid) },
     { "mavlink_gcs_sysid", VAR_UINT8 | MASTER_VALUE, .config.minmaxUnsigned = { 0, 255 }, PG_MAVLINK_GCS_CONFIG, offsetof(mavlinkGcsConfig_t, sysid) },
 #if ENABLE_MAVLINK_GCS_FAILSAFE
     { "mavlink_gcs_fs_timeout", VAR_UINT8 | MASTER_VALUE, .config.minmaxUnsigned = { 1, 60 }, PG_MAVLINK_GCS_CONFIG, offsetof(mavlinkGcsConfig_t, failsafeTimeoutS) },
